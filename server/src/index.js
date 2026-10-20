@@ -5,6 +5,10 @@ import mongoose from 'mongoose';
 const app = express();
 app.use(express.json());
 
+app.get('/api/health', (req, res) => {
+    res.json({ ok: true });
+  });
+  
 await mongoose.connect(process.env.MONGO_URL);
 console.log('Connected to MongoDB');
 
