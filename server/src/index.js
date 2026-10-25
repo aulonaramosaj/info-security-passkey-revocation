@@ -1,14 +1,24 @@
 import 'dotenv/config';
 import express from 'express';
 import mongoose from 'mongoose';
+import cookieParser from 'cookie-parser';
+import sessionRoutes from './routes/sessions.js';
+import devRoutes from './routes/dev.js';
 
 const app = express();
 app.use(express.json());
+app.use(cookieParser());
 
 app.get('/api/health', (req, res) => {
     res.json({ ok: true });
   });
-  
+
+app.use('/api', sessionRoutes);
+
+if (process.env.NODE_ENV !== 'production') {
+  app.use('/api', devRoutes);
+}
+
 await mongoose.connect(process.env.MONGO_URL);
 console.log('Connected to MongoDB');
 
