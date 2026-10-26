@@ -2,7 +2,6 @@
 
 Do passkey removal and account recovery evict attackers? Research project for Information Security course.
 
-
 ## Stack
 
 - **Backend:** Node.js, Express, MongoDB
@@ -10,6 +9,7 @@ Do passkey removal and account recovery evict attackers? Research project for In
 
 ## Running it locally
 
+Requirements: Node.js 20.19+ or 22.13+ and a running MongoDB instance.
 
 ```bash
 # backend
@@ -23,3 +23,5 @@ cd client
 npm install
 npm run dev
 ```
+
+Open [**http://localhost:5173**](http://localhost:5173).
