@@ -3,21 +3,28 @@ import express from 'express';
 import mongoose from 'mongoose';
 import cookieParser from 'cookie-parser';
 import sessionRoutes from './routes/sessions.js';
-import devRoutes from './routes/dev.js';
+import authRoutes from './routes/auth.js';
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
 app.get('/api/health', (req, res) => {
-    res.json({ ok: true });
-  });
+  res.json({ ok: true });
+});
 
 app.use('/api', sessionRoutes);
 
-if (process.env.NODE_ENV !== 'production') {
-  app.use('/api', devRoutes);
-}
+app.use('/api', authRoutes);
+
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  if (error.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: 'Invalid JSON body' });
+  }
+  console.error(error);
+  res.status(500).json({ error: 'Something went wrong. Please try again.' });
+});
 
 await mongoose.connect(process.env.MONGO_URL);
 console.log('Connected to MongoDB');
