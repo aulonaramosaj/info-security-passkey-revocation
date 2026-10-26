@@ -10,6 +10,9 @@ import {
   useNavigate,
   useOutletContext,
 } from 'react-router-dom'
+import { startAuthentication } from '@simplewebauthn/browser'
+import SecurityPage from './SecurityPage.jsx'
+import { loadSecurity, passkeyError } from './security.js'
 import './App.css'
 
 async function loadUser() {
@@ -47,6 +50,36 @@ function LoginPage() {
     }
   }
 
+  async function signInWithPasskey() {
+    setError('')
+    setBusy(true)
+    try {
+      const optionsResponse = await fetch('/api/passkeys/login/options', { method: 'POST' })
+      const optionsJSON = await optionsResponse.json()
+      if (!optionsResponse.ok) throw new Error(optionsJSON.error || 'Passkey sign-in failed')
+
+      let credential
+      try {
+        credential = await startAuthentication({ optionsJSON })
+      } catch (error) {
+        throw passkeyError(error)
+      }
+
+      const response = await fetch('/api/passkeys/login/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credential),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Passkey sign-in failed')
+      navigate('/account', { replace: true })
+    } catch (error) {
+      setError(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   return (
     <main className="card">
       <p className="muted">Information Security research prototype</p>
@@ -74,8 +107,9 @@ function LoginPage() {
         {register ? 'Already have an account? Log in' : 'Need an account? Register'}
       </button>
       <div className="passkey">
-        <button type="button" disabled>Sign in with passkey</button>
-        <p className="muted">Coming later</p>
+        <button type="button" disabled={busy} onClick={signInWithPasskey}>
+          Sign in with passkey
+        </button>
       </div>
     </main>
   )
@@ -161,7 +195,12 @@ const router = createBrowserRouter([
     errorElement: <AccountError />,
     children: [
       { path: '/account', element: <AccountPage /> },
-      { path: '/security', element: <PlaceholderPage title="Security" /> },
+      {
+        path: '/security',
+        loader: loadSecurity,
+        shouldRevalidate: () => true,
+        element: <SecurityPage />,
+      },
     ],
   },
   { path: '*', element: <Navigate to="/account" replace /> },
