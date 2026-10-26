@@ -77,6 +77,19 @@ test('password authentication and session lifecycle', async (t) => {
     assert.deepEqual(responseMe.body, response.body);
   });
 
+  await t.test('rejects passwords shorter than 8 characters on register', async () => {
+    const userCount = users.length;
+    const sessionCount = sessions.length;
+    for (const password of ['x', '1234567']) {
+      const response = await post('/register', { email: 'new@example.com', password });
+      assert.equal(response.status, 400);
+      assert.deepEqual(response.body, { error: 'Password must be at least 8 characters' });
+      assert.equal(response.cookie, null);
+    }
+    assert.equal(users.length, userCount);
+    assert.equal(sessions.length, sessionCount);
+  });
+
   await t.test('rejects duplicate emails including a unique-index race', async () => {
     const duplicate = await post('/register', credentials);
     assert.equal(duplicate.status, 409);
@@ -101,6 +114,36 @@ test('password authentication and session lifecycle', async (t) => {
     assert.equal((await post('/login', { email: 'legacy@example.com', password: 'anything' })).status, 401);
   });
 
+  await t.test('unknown emails verify against a reused Argon2 hash', async (t) => {
+    const verify = t.mock.method(argon2, 'verify');
+    const hash = t.mock.method(argon2, 'hash');
+    const missing = await post('/login', { ...credentials, email: 'missing@example.com' });
+    const another = await post('/login', { ...credentials, email: 'another@example.com' });
+    const wrong = await post('/login', { ...credentials, password: 'wrong' });
+    assert.equal(verify.mock.callCount(), 3);
+    const [first, second, third] = verify.mock.calls;
+    assert.match(first.arguments[0], /^\$argon2id\$/);
+    assert.equal(first.arguments[1], credentials.password);
+    assert.equal(second.arguments[0], first.arguments[0]);
+    assert.equal(third.arguments[0], users[0].passwordHash);
+    assert.equal(hash.mock.callCount(), 0);
+    for (const response of [missing, another, wrong]) {
+      assert.equal(response.status, 401);
+      assert.deepEqual(response.body, { error: 'Invalid email or password' });
+      assert.equal(response.cookie, null);
+    }
+  });
+
+  await t.test('unknown emails cannot log in even if dummy verification succeeds', async (t) => {
+    t.mock.method(argon2, 'verify', async () => true);
+    const sessionCount = sessions.length;
+    const response = await post('/login', { ...credentials, email: 'missing@example.com' });
+    assert.equal(response.status, 401);
+    assert.deepEqual(response.body, { error: 'Invalid email or password' });
+    assert.equal(response.cookie, null);
+    assert.equal(sessions.length, sessionCount);
+  });
+
   await t.test('logs in with a fresh password session', async () => {
     const response = await post('/login', credentials);
     assert.equal(response.status, 200);
@@ -118,5 +161,19 @@ test('password authentication and session lifecycle', async (t) => {
     assert.equal((await me(loginToken)).status, 401);
     assert.equal((await me(registrationToken)).status, 200);
     assert.equal((await post('/dev/login', credentials)).status, 404);
+  });
+
+  await t.test('register accepts exactly 8 characters and login still accepts shorter existing passwords', async () => {
+    const registered = await post('/register', { email: 'eight@example.com', password: '12345678' });
+    assert.equal(registered.status, 201);
+    users.push({
+      _id: new mongoose.Types.ObjectId(),
+      email: 'short@example.com',
+      passwordHash: await argon2.hash('short'),
+    });
+    const response = await post('/login', { email: 'short@example.com', password: 'short' });
+    assert.equal(response.status, 200);
+    assert.equal(response.body.email, 'short@example.com');
+    assert.equal((await me(response.cookie.value)).status, 200);
   });
 });

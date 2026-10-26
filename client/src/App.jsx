@@ -57,6 +57,7 @@ function LoginPage() {
           value={email} onChange={(event) => setEmail(event.target.value)} />
         <label htmlFor="password">Password</label>
         <input id="password" type="password" required
+          minLength={register ? 8 : undefined}
           autoComplete={register ? 'new-password' : 'current-password'}
           value={password} onChange={(event) => setPassword(event.target.value)} />
         {error && <p className="error" role="alert">{error}</p>}
@@ -64,6 +65,7 @@ function LoginPage() {
           {busy ? 'Please wait…' : register ? 'Register' : 'Log in'}
         </button>
       </form>
+      <p><Link to="/reset">Forgot password?</Link></p>
       <button className="secondary" type="button" disabled={busy} onClick={() => {
         setRegister(!register)
         setError('')
@@ -86,7 +88,6 @@ function AccountLayout() {
       <nav aria-label="Account navigation">
         <Link to="/account">Account</Link>
         <Link to="/security">Security</Link>
-        <Link to="/reset">Reset password</Link>
       </nav>
       <Outlet context={user} />
     </main>
@@ -144,6 +145,15 @@ function AccountError() {
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   {
+    path: '/reset',
+    element: (
+      <main className="card">
+        <PlaceholderPage title="Reset password" />
+        <Link to="/login">Back to login</Link>
+      </main>
+    ),
+  },
+  {
     loader: loadUser,
     // Recheck the session on every navigation between protected pages.
     shouldRevalidate: () => true,
@@ -152,7 +162,6 @@ const router = createBrowserRouter([
     children: [
       { path: '/account', element: <AccountPage /> },
       { path: '/security', element: <PlaceholderPage title="Security" /> },
-      { path: '/reset', element: <PlaceholderPage title="Reset password" /> },
     ],
   },
   { path: '*', element: <Navigate to="/account" replace /> },

@@ -5,6 +5,8 @@ import requireAuth from '../middleware/requireAuth.js';
 import { createSession } from '../sessions.js';
 
 const router = express.Router();
+// Reuse one hash so unknown emails still perform Argon2 verification.
+const dummyPasswordHash = await argon2.hash('dummy-password-not-for-login');
 
 function readCredentials(body) {
   if (typeof body?.email !== 'string' || typeof body?.password !== 'string') {
@@ -26,6 +28,10 @@ router.post('/register', async (req, res) => {
   }
 
   const { email, password } = credentials;
+  if (password.length < 8) {
+    return res.status(400).json({ error: 'Password must be at least 8 characters' });
+  }
+
   if (await User.findOne({ email })) {
     return res.status(409).json({ error: 'Email is already used' });
   }
@@ -53,13 +59,10 @@ router.post('/login', async (req, res) => {
   }
 
   const user = await User.findOne({ email: credentials.email });
-  let validPassword = false;
-  if (user) {
-    // Users created by the old dev login have no usable Argon2 password hash.
-    validPassword = await argon2.verify(user.passwordHash, credentials.password)
-      .catch(() => false);
-  }
-  if (!validPassword) {
+  // Old dev users have unusable hashes; failed verification still denies login.
+  const validPassword = await argon2.verify(user ? user.passwordHash : dummyPasswordHash, credentials.password)
+    .catch(() => false);
+  if (!user || !validPassword) {
     return res.status(401).json({ error: 'Invalid email or password' });
   }
 
