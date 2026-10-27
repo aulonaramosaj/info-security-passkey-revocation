@@ -7,11 +7,13 @@ import {
   redirect,
   RouterProvider,
   useLoaderData,
+  useLocation,
   useNavigate,
   useOutletContext,
 } from 'react-router-dom'
 import { startAuthentication } from '@simplewebauthn/browser'
 import SecurityPage from './SecurityPage.jsx'
+import ResetPage from './ResetPage.jsx'
 import { loadSecurity, passkeyError } from './security.js'
 import './App.css'
 
@@ -23,6 +25,7 @@ async function loadUser() {
 }
 
 function LoginPage() {
+  const location = useLocation()
   const [register, setRegister] = useState(false)
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -84,6 +87,7 @@ function LoginPage() {
     <main className="card">
       <p className="muted">Information Security research prototype</p>
       <h1>{register ? 'Create an account' : 'Sign in'}</h1>
+      {location.state?.message && <p role="status">{location.state.message}</p>}
       <form onSubmit={handleSubmit}>
         <label htmlFor="email">Email</label>
         <input id="email" type="email" autoComplete="email" required
@@ -162,10 +166,6 @@ function AccountPage() {
   )
 }
 
-function PlaceholderPage({ title }) {
-  return <><h1>{title}</h1><p>This page is coming later.</p></>
-}
-
 function AccountError() {
   return (
     <main className="card">
@@ -178,15 +178,7 @@ function AccountError() {
 
 const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
-  {
-    path: '/reset',
-    element: (
-      <main className="card">
-        <PlaceholderPage title="Reset password" />
-        <Link to="/login">Back to login</Link>
-      </main>
-    ),
-  },
+  { path: '/reset', element: <ResetPage /> },
   {
     loader: loadUser,
     // Recheck the session on every navigation between protected pages.

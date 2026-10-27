@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import sessionRoutes from './routes/sessions.js';
 import authRoutes from './routes/auth.js';
 import passkeyRoutes from './routes/passkeys.js';
+import passwordRoutes from './routes/password.js';
 
 const app = express();
 app.use(express.json());
@@ -19,6 +20,8 @@ app.use('/api', sessionRoutes);
 app.use('/api', authRoutes);
 
 app.use('/api', passkeyRoutes);
+
+app.use('/api', passwordRoutes);
 
 app.use((error, req, res, next) => {
   if (res.headersSent) return next(error);
