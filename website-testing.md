@@ -34,3 +34,22 @@ Notes:
 - The forced password reset after "Sign-out everything" uses the same flow as a normal reset and does not mention passkeys.
 - Sensitive pages (Login & Security) require a login within the last 15 minutes, so session checks were done on Returns & Orders.
 - After deletion, the passkey stays in Bitwarden but Amazon no longer accepts it.
+
+## Google
+
+The attacker could not add a passkey, so the three tests could not be run.
+
+| Case | Session ended? | Passkey stopped working? | What happened |
+|------|:--------------:|:------------------------:|---------------|
+| Delete attacker's passkey | – | – | Not applicable: the attacker could not add a passkey |
+| Reset password | – | – | Not applicable |
+| Sign out attacker's session | – | – | Not applicable |
+
+Notes:
+
+- The owner used Safari (passkey saved in iCloud Keychain) instead of Chrome.
+- The attacker signed in from a new browser (Firefox) with the correct password.
+- When the attacker opened the passkey settings, Google asked to verify with the existing passkey only. There was no option to use the password, even after "Skip password when possible" was turned off.
+- After the owner deleted their own passkey, Google blocked the attacker with "We couldn't verify it's you" and asked them to use a familiar device or Wi-Fi network.
+- We did not try to get around the check.
+- An attacker who only knows the password could not add their own passkey from a new browser.
