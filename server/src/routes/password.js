@@ -4,12 +4,14 @@ import argon2 from 'argon2';
 import PasswordResetToken from '../models/PasswordResetToken.js';
 import User from '../models/User.js';
 import { hashToken } from '../sessions.js';
+import { onPasswordReset } from '../policies.js';
 
 const router = express.Router();
 const invalidTokenError = 'Invalid or expired reset link';
 
-async function afterPasswordReset(user, req) {
-  // Reserved for handling versions; user and the current request are available here.
+// What happens to existing sessions depends on REVOCATION_POLICY
+async function afterPasswordReset(user) {
+  await onPasswordReset({ userId: user._id });
 }
 
 router.post('/password/forgot', async (req, res) => {
@@ -62,8 +64,7 @@ router.post('/password/reset', async (req, res) => {
 
   user.passwordHash = passwordHash;
   await user.save();
-  // Handling versions plug in here: ending sessions / passkeys after a reset
-  await afterPasswordReset(user, req);
+  await afterPasswordReset(user);
 
   res.json({ ok: true });
 });

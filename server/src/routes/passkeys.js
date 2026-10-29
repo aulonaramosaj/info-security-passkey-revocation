@@ -11,6 +11,7 @@ import Credential from '../models/Credential.js';
 import User from '../models/User.js';
 import requireAuth from '../middleware/requireAuth.js';
 import { createSession } from '../sessions.js';
+import { onPasskeyDeleted } from '../policies.js';
 
 const router = express.Router();
 
@@ -170,18 +171,23 @@ router.get('/passkeys', requireAuth, async (req, res) => {
   })));
 });
 
-// Simple version: deleting a passkey leaves existing sessions alone
+// What happens to existing sessions depends on REVOCATION_POLICY
 router.delete('/passkeys/:id', requireAuth, async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     return res.status(404).json({ error: 'Passkey not found' });
   }
 
-  const result = await Credential.deleteOne({ _id: req.params.id, userId: req.user._id });
-  if (result.deletedCount === 0) {
+  const deleted = await Credential.findOneAndDelete({ _id: req.params.id, userId: req.user._id });
+  if (!deleted) {
     return res.status(404).json({ error: 'Passkey not found' });
   }
 
-  res.json({ ok: true });
+  const { sessionsEnded } = await onPasskeyDeleted({
+    userId: req.user._id,
+    credentialId: deleted.credentialId,
+    currentSessionId: req.session._id,
+  });
+  res.json({ ok: true, sessionsEnded });
 });
 
 export default router;

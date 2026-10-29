@@ -8,6 +8,7 @@ const router = express.Router();
 
 router.post('/logout', requireAuth, async (req, res) => {
   req.session.revokedAt = new Date();
+  req.session.revokedReason = 'logout';
   await req.session.save();
   clearSessionCookie(res);
   res.json({ ok: true });
@@ -34,7 +35,7 @@ router.delete('/sessions/:id', requireAuth, async (req, res) => {
 
   const result = await Session.updateOne(
     { _id: req.params.id, userId: req.user._id, revokedAt: null },
-    { revokedAt: new Date() },
+    { revokedAt: new Date(), revokedReason: 'ended-by-user' },
   );
   if (result.matchedCount === 0) {
     return res.status(404).json({ error: 'Session not found' });
@@ -46,7 +47,7 @@ router.delete('/sessions/:id', requireAuth, async (req, res) => {
 router.post('/sessions/revoke-others', requireAuth, async (req, res) => {
   const result = await Session.updateMany(
     { userId: req.user._id, _id: { $ne: req.session._id }, revokedAt: null },
-    { revokedAt: new Date() },
+    { revokedAt: new Date(), revokedReason: 'logged-out-others' },
   );
   res.json({ ok: true, revoked: result.modifiedCount });
 });
