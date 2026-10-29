@@ -53,3 +53,24 @@ Notes:
 - After the owner deleted their own passkey, Google blocked the attacker with "We couldn't verify it's you" and asked them to use a familiar device or Wi-Fi network.
 - We did not try to get around the check.
 - An attacker who only knows the password could not add their own passkey from a new browser.
+
+## Microsoft
+
+| Case | Session ended? | Passkey stopped working? | What happened |
+|------|:--------------:|:------------------------:|---------------|
+| Delete attacker's passkey | ✅ | ✅ | Logged out at the next refresh, and the deleted passkey was no longer accepted |
+| Reset password | ✅ | ❌ | Logged out right away, but the attacker logged back in with their passkey without the new password |
+| "Sign out everywhere" | ✅ | ❌ | Logged out right away (Microsoft says it can take up to 24 hours), but the attacker logged straight back in with their passkey |
+
+Notes:
+
+- Email alert when a passkey is added and when it is removed.
+- Sign-in activity shows the browser and OS (Firefox vs Chrome) and there is no list of active sessions with a button to end one.
+- Security pages ask for an email code ("you're accessing sensitive info") even while logged in.
+- After deletion, the passkey stays in Bitwarden but Microsoft no longer accepts it.
+- After the password reset, the attacker's passkey is still listed.
+- The password-change email does not mention passkeys.
+- After "Sign out everywhere", the page briefly showed the account (cached), then redirected to sign-in.
+- The "Sign out everywhere" description says it is for when "someone might have unauthorized access to your account" and that it signs you out "within 24 hours". It does not mention passkeys or suggest checking them.
+- After "Sign out everywhere", the attacker's passkey is still listed.
+- No email was sent after "Sign out everywhere".
