@@ -6,13 +6,17 @@ import sessionRoutes from './routes/sessions.js';
 import authRoutes from './routes/auth.js';
 import passkeyRoutes from './routes/passkeys.js';
 import passwordRoutes from './routes/password.js';
+import { currentPolicy } from './policies.js';
+
+// Fails at startup if REVOCATION_POLICY has an unknown value
+const policy = currentPolicy();
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true });
+  res.json({ ok: true, policy });
 });
 
 app.use('/api', sessionRoutes);
@@ -37,4 +41,5 @@ console.log('Connected to MongoDB');
 
 app.listen(process.env.PORT, () => {
   console.log(`Server running on http://localhost:${process.env.PORT}`);
+  console.log(`Revocation policy: ${policy}`);
 });

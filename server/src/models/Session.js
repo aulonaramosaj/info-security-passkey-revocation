@@ -8,6 +8,7 @@ const sessionSchema = new mongoose.Schema({
   createdAt: { type: Date, default: Date.now },
   lastSeenAt: { type: Date, default: Date.now },
   revokedAt: { type: Date },
+  revokedReason: { type: String },
 });
 
 export default mongoose.model('Session', sessionSchema);

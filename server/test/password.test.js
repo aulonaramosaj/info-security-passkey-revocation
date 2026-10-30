@@ -7,6 +7,7 @@ import User from '../src/models/User.js';
 import Session from '../src/models/Session.js';
 import Credential from '../src/models/Credential.js';
 import PasswordResetToken from '../src/models/PasswordResetToken.js';
+import SecurityEvent from '../src/models/SecurityEvent.js';
 import { hashToken } from '../src/sessions.js';
 import passwordRoutes from '../src/routes/password.js';
 import authRoutes from '../src/routes/auth.js';
@@ -59,6 +60,7 @@ test('password reset lifecycle', async (t) => {
   t.mock.method(Session, 'findOne', async ({ tokenHash }) => (
     sessions.find((session) => session.tokenHash === tokenHash) || null
   ));
+  t.mock.method(SecurityEvent, 'create', async () => {});
   // The reset's baseline handling must leave sessions and passkeys alone.
   for (const model of [Session, Credential]) {
     for (const method of ['updateOne', 'updateMany', 'deleteOne', 'deleteMany']) {
