@@ -6,17 +6,18 @@ import sessionRoutes from './routes/sessions.js';
 import authRoutes from './routes/auth.js';
 import passkeyRoutes from './routes/passkeys.js';
 import passwordRoutes from './routes/password.js';
-import { currentPolicy } from './policies.js';
+import { currentPolicy, currentResetPasskeyPolicy } from './policies.js';
 
-// Fails at startup if REVOCATION_POLICY has an unknown value
+// Fails at startup if REVOCATION_POLICY or RESET_PASSKEY_POLICY has an unknown value
 const policy = currentPolicy();
+const resetPasskeyPolicy = currentResetPasskeyPolicy();
 
 const app = express();
 app.use(express.json());
 app.use(cookieParser());
 
 app.get('/api/health', (req, res) => {
-  res.json({ ok: true, policy });
+  res.json({ ok: true, policy, resetPasskeyPolicy });
 });
 
 app.use('/api', sessionRoutes);
@@ -42,4 +43,5 @@ console.log('Connected to MongoDB');
 app.listen(process.env.PORT, () => {
   console.log(`Server running on http://localhost:${process.env.PORT}`);
   console.log(`Revocation policy: ${policy}`);
+  console.log(`Passkeys on password reset: ${resetPasskeyPolicy}`);
 });
