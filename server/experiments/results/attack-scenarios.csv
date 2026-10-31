@@ -1,0 +1,19 @@
+sessionPolicy,passkeyPolicy,action,attackerPasswordSession,attackerPasskeySession,attackerPasskeyLogin,ownerSession,attackerEvicted
+none,keep,delete passkey,active,active,blocked,active,no
+none,keep,reset password,active,active,works,active,no
+none,keep,log out others,ended,ended,works,active,no
+none,remove,delete passkey,active,active,blocked,active,no
+none,remove,reset password,active,active,blocked,active,no
+none,remove,log out others,ended,ended,works,active,no
+all,keep,delete passkey,ended,ended,blocked,active,yes
+all,keep,reset password,ended,ended,works,ended,no
+all,keep,log out others,ended,ended,works,active,no
+all,remove,delete passkey,ended,ended,blocked,active,yes
+all,remove,reset password,ended,ended,blocked,ended,yes
+all,remove,log out others,ended,ended,works,active,no
+credential,keep,delete passkey,active,ended,blocked,active,no
+credential,keep,reset password,ended,active,works,ended,no
+credential,keep,log out others,ended,ended,works,active,no
+credential,remove,delete passkey,active,ended,blocked,active,no
+credential,remove,reset password,ended,active,blocked,ended,no
+credential,remove,log out others,ended,ended,works,active,no

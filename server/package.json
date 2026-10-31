@@ -5,7 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "node --test",
-    "dev": "nodemon src/index.js"
+    "dev": "nodemon src/index.js",
+    "experiment:attack": "node experiments/attack-scenarios.js",
+    "experiment:speed": "node experiments/speed.js"
   },
   "keywords": [],
   "author": "",
