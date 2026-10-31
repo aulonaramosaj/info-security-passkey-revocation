@@ -74,3 +74,63 @@ Notes:
 - The "Sign out everywhere" description says it is for when "someone might have unauthorized access to your account" and that it signs you out "within 24 hours". It does not mention passkeys or suggest checking them.
 - After "Sign out everywhere", the attacker's passkey is still listed.
 - No email was sent after "Sign out everywhere".
+
+## eBay
+
+
+| Case                        | Session ended? | Passkey stopped working? | What happened                                                                                                                       |
+| --------------------------- | :------------: | :----------------------: | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Delete attacker's passkey   | ❌              | ✅                        | Still logged in about 24 hours; the deleted passkey no longer worked                                                                |
+| Reset password              | ✅              | ✅                        | Logged out right away, and all passkeys were removed from the account (the owner's too), so the attacker's passkey no longer worked |
+| Sign out attacker's session | –              | –                        | Not available: no way to sign out a single session; eBay's advice is to change the password (see Reset password)                    |
+
+
+Notes:
+
+
+- Both passkeys were listed and could be told apart.
+- Email alert when a passkey is added and when a new device signs in, but none when a passkey is removed.
+- The "Sign-in activity" page shows the owner's own session as "Device: Unknown" and the attacker's as "OS X (Firefox)", both with the same location, so the attacker's session can look like the more familiar one.
+- The page says: "Devices or activity look unfamiliar? Change your password, which will sign out all devices".
+- The owner is logged in automatically after a password reset.
+- After the reset, no passkey option was shown at sign-in, and no passkeys were listed.
+- The password-change email does not mention passkeys, so the owner is not told that their own passkey was also removed.
+
+
+## Adobe
+
+
+| Case                      | Session ended? | Passkey stopped working? | What happened                                                                                                                                              |
+| ------------------------- | :------------: | :----------------------: | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Delete attacker's passkey | ❌              | ⏳                        | Still logged in about 24 hour check after the removal.                                                                                                     |
+| Reset password            | ✅              | ❌                        | Logged out right away ("sign out of all sessions" checkbox ticked by default), but the attacker logged back in with their passkey without the new password |
+| End attacker's session    | ✅              | ❌                        | Logged out right away, but the attacker logged straight back in with their passkey                                                                         |
+
+
+Notes:
+
+
+- Adobe asked for an email verification code before adding the passkey.
+- Passkeys are named by device and browser (e.g. "Mac_Mac OS X_Firefox") and show "Last used", so the owner can tell them apart.
+- Email alert from Adobe when a passkey is added. Not removal email.
+- The active sessions list shows browser, OS, date and location, with "End session" for each session and "End all sessions".
+- The "End active session" popup and the password-change email do not mention passkeys.
+- After the password reset and after ending the session, the attacker's passkey was still listed.
+
+
+## Dropbox
+
+
+| Case                        | Session ended? | Passkey stopped working? | What happened                                                                                                                               |
+| --------------------------- | :------------: | :----------------------: | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Delete attacker's passkey   | ❌              | ✅                        | Still logged in at 10 h 48 min after removal. The 24-hour check was missed. At 32 h 13 min, Dropbox showed "Your session has expired"; the exact expiry time and cause are unknown. A sign-in attempt with the deleted passkey did not succeed |
+| Reset password              | ✅              | ❌                        | Logged out at the first refresh, but the attacker signed back in with their passkey without the new password                                |
+| Sign out attacker's session | ✅              | ❌                        | Logged out at the first refresh, but the attacker signed straight back in with their passkey, without a password or email code              |
+
+
+Notes:
+
+
+- Passkeys are labeled by where they are stored ("Chrome on Mac", "Bitwarden"), so the owner can tell them apart.
+- After deletion, the passkey stays in Bitwarden, but a sign-in attempt shows "No passkeys found for this application" in Bitwarden. No successful sign-in occurred; this does not establish that Dropbox received and rejected a cryptographic assertion. Only the owner's passkey was listed.
+- The session list (Security → Web browsers) lets the owner sign out a single session. Dropbox confirmed "Successfully logged out of remote web session", and the session disappeared from the list.
