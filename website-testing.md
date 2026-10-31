@@ -176,3 +176,21 @@ Notes:
 - After the password reset and after ending the session, the attacker's passkey was still listed.
 - The password-change email does not mention passkeys.
 - Email alerts just for Remember me feature.
+
+## Atlassian
+
+| Case                      | Session ended? | Passkey stopped working? | What happened                                                                                      |
+| ------------------------- | :------------: | :----------------------: | -------------------------------------------------------------------------------------------------- |
+| Delete attacker's passkey | ❌              | ✅                        | Still logged in right after the removal; the deleted passkey no longer worked                      |
+| Reset password            | ✅              | ❌                        | Logged out right away, but the attacker logged back in with their passkey without the new password |
+| Log out attacker's device | ✅              | ❌                        | Logged out right away, but the attacker logged straight back in with their passkey                 |
+
+Notes:
+
+- Adding a passkey requires an email code. 
+- Email alert when a passkey is added and when one is removed.
+- No "log out of other sessions" option was shown during the password reset, but the attacker's session ended anyway.
+- The "Recent devices" list shows device, browser and version, IP address and last active, with "Log out" for each device and "Log out of all other devices".
+- Atlassian's help page for suspicious activity recommends logging out of devices, but does not mention passkeys.
+- After the password reset, the attacker's passkey is still listed.
+- The password-change email doesn't mention passkeys.
