@@ -134,3 +134,45 @@ Notes:
 - Passkeys are labeled by where they are stored ("Chrome on Mac", "Bitwarden"), so the owner can tell them apart.
 - After deletion, the passkey stays in Bitwarden, but a sign-in attempt shows "No passkeys found for this application" in Bitwarden. No successful sign-in occurred; this does not establish that Dropbox received and rejected a cryptographic assertion. Only the owner's passkey was listed.
 - The session list (Security → Web browsers) lets the owner sign out a single session. Dropbox confirmed "Successfully logged out of remote web session", and the session disappeared from the list.
+
+## Shopify
+
+The attacker could not add a passkey, so the three tests could not be run.
+
+| Case | Session ended? | Passkey stopped working? | What happened |
+|------|:--------------:|:------------------------:|---------------|
+| Delete attacker's passkey | – | – | Not applicable: the attacker could not add a passkey |
+| Reset password | – | – | Not applicable |
+| Sign out attacker's session | – | – | Not applicable |
+
+Notes:
+
+- Tested with a new account.
+- Shopify requires a verified email before a passkey can be created.
+- After the email was verified, Shopify asked both browsers (owner and attacker) to log in again.
+- The attacker could log in with the password from a new browser (Firefox).
+- When the attacker tried to create a passkey, Shopify asked to "Verify your account to continue" with the existing passkey (the owner's). "Can't use your passkey?" only led back to the password login, and the same prompt appeared again, so the attacker could not add a passkey.
+- An attacker who only knows the password could not add their own passkey.
+
+## LinkedIn
+
+| Case                      | Session ended? | Passkey stopped working? | What happened                                                                                                                                                             |
+| ------------------------- | :------------: | :----------------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Delete attacker's passkey | ❌              | ✅                        | Still logged in right after the removal; the deleted passkey no longer worked                                                                                             |
+| Reset password            | ✅              | ❌                        | Logged out right away ("Require all devices to sign in with new password" ticked by default), but the attacker signed back in with their passkey without the new password |
+| End attacker's session    | ✅              | ❌                        | Logged out right away, but the attacker signed straight back in with their passkey                                                                                        |
+
+Notes:
+
+- Adding a passkey requires the password and an email code. The attacker knew the password and could read the code, so this did not stop them.
+- Removing a passkey and ending a session both require the password.
+- Passkeys are named "Passkey 1", "Passkey 2", with the browser and OS where they were created, an approximate location and the date.
+- The approximate location was wrong, so it does not help the owner.
+- LinkedIn has a "Remove all passkeys" button, the only site so far with one.
+- When removing a passkey, LinkedIn warns that it must also be removed manually from the password manager.
+- The sessions list shows browser, OS, IP address, internet provider, approximate location and last access.
+- The owner is logged in automatically after a password reset.
+- The option "Require all devices to sign in with new password" ended the session, but the passkey still let the attacker in without the new password.
+- After the password reset and after ending the session, the attacker's passkey was still listed.
+- The password-change email does not mention passkeys.
+- Email alerts just for Remember me feature.
